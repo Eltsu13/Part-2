@@ -4,6 +4,8 @@ const Course = ({ course }) => {
       <Header header={course.name} />
 
       <Content parts={course.parts} />
+
+      <Total parts={course.parts} />
     </div>
   )
 }
@@ -27,6 +29,16 @@ const Content = ({ parts }) => {
 const Part = ({ name, exercises }) => {
   return (
     <p>{name} {exercises}</p>
+  )
+}
+
+const Total = ({ parts }) => {
+  let total = 0
+  parts.forEach(part => {
+    total += part.exercises
+  });
+  return (
+    <p>total of {total} exercises</p>
   )
 }
 
