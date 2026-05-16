@@ -1,21 +1,19 @@
 import { useState } from 'react'
 
-const App = () => {
-  const [persons, setPersons] = useState([
-    { name: 'Arto Hellas', number: '040-123456' },
-    { name: 'Ada Lovelace', number: '39-44-5323523' },
-    { name: 'Dan Abramov', number: '12-43-234345' },
-    { name: 'Mary Poppendieck', number: '39-23-6423122' }
-  ])
+const Filter = ({ search, setSearch }) => {
+  const changeSearchInput = event => {
+    setSearch(event.target.value)
+  }
 
+  return (
+    <input value={search} onChange={changeSearchInput} />
+  )
+}
+
+const PersonForm = ({ persons, setPersons }) => {
   const [newName, setNewName] = useState('')
   const [newNumber, setNewNumber] = useState('')
-  const [search, setSearch] = useState('')
 
-  const searched = persons.filter(person => person.name.toLowerCase().includes(search.toLowerCase()))
-  const showedNames = searched.map(person => <p key={person.name}>{person.name} {person.number}</p>)
-
-  // Input field handlers
   const changeNameInput = event => {
     setNewName(event.target.value)
   }
@@ -24,14 +22,10 @@ const App = () => {
     setNewNumber(event.target.value)
   }
 
-  const changeSearchInput = event => {
-    setSearch(event.target.value)
-  }
-
-  const addPerson = () => {
+  const addPerson = (event) => {
     event.preventDefault()
     
-    if (persons.find(person => person.name == newName)) {
+    if (persons.find(person => person.name === newName)) {
       alert(`${newName} is already added to phonebook`)
       return
     }
@@ -49,19 +43,48 @@ const App = () => {
   }
 
   return (
+    <form>
+      <div>name: <input value={newName} onChange={changeNameInput} /></div>
+      <div>number: <input value={newNumber} onChange={changeNumberInput} /></div>
+      <div>
+        <button type="submit" onClick={addPerson}>add</button>
+      </div>
+    </form>
+  )
+}
+
+const Persons = ({ persons }) => {
+  return (
+    <div>
+      {persons.map(person => (
+        <p key={person.name}>
+          {person.name} {person.number}
+        </p>
+      ))}
+    </div>
+  )
+}
+
+const App = () => {
+  const [persons, setPersons] = useState([
+    { name: 'Arto Hellas', number: '040-123456' },
+    { name: 'Ada Lovelace', number: '39-44-5323523' },
+    { name: 'Dan Abramov', number: '12-43-234345' },
+    { name: 'Mary Poppendieck', number: '39-23-6423122' }
+  ])
+
+  const [search, setSearch] = useState('')
+
+  const searched = persons.filter(person => person.name.toLowerCase().includes(search.toLowerCase()))
+  
+  return (
     <div>
       <h2>Phonebook</h2>
-      <input value={search} onChange={changeSearchInput} />
+      <Filter search={search} setSearch={setSearch} />
       <h2>add a new</h2>
-      <form>
-        <div>name: <input value={newName} onChange={changeNameInput} /></div>
-        <div>number: <input value={newNumber} onChange={changeNumberInput} /></div>
-        <div>
-          <button type="submit" onClick={addPerson}>add</button>
-        </div>
-      </form>
+      <PersonForm persons={persons} setPersons={setPersons} />
       <h2>Numbers</h2>
-      {showedNames}
+      <Persons persons={searched} />
     </div>
   )
 
