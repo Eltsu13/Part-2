@@ -3,6 +3,8 @@ import axios from 'axios'
 
 import personsService from './services/persons'
 
+import Notification from './components/notification'
+
 const Filter = ({ search, setSearch }) => {
   const changeSearchInput = event => {
     setSearch(event.target.value)
@@ -13,7 +15,7 @@ const Filter = ({ search, setSearch }) => {
   )
 }
 
-const PersonForm = ({ persons, setPersons }) => {
+const PersonForm = ({ persons, setPersons, setNotification }) => {
   const [newName, setNewName] = useState('')
   const [newNumber, setNewNumber] = useState('')
 
@@ -35,14 +37,19 @@ const PersonForm = ({ persons, setPersons }) => {
         const updatedPerson = {...person, number: newNumber }
         personsService
         .updateNumber(person.id, updatedPerson)
-        .then(
+        .then(() => {
           setPersons(
             persons.map(p => p.name !== person.name ? p : updatedPerson)
           ),
 
+          setNotification(`Changed number of ${person.name}`)
+          setTimeout(() => {
+            setNotification(null)
+          }, 5000)
+          
           setNewName(''),
           setNewNumber('')
-        )
+        })
         return
       }
       return
@@ -55,9 +62,14 @@ const PersonForm = ({ persons, setPersons }) => {
 
     personsService
       .addPerson(personObject)
-      .then(() => {
-        setPersons(persons.concat(personObject))
+      .then((returnedPerson) => {
+        setPersons(persons.concat(returnedPerson))
       })
+
+    setNotification(`Added ${personObject.name}`)
+    setTimeout(() => {
+      setNotification(null)
+    }, 5000)
 
     setNewName('')
     setNewNumber('')
@@ -78,7 +90,7 @@ const Persons = ({ persons, deletePerson }) => {
   return (
     <div>
       {persons.map(person => (
-        <p key={person.name}>
+        <p key={person.id}>
           {person.name} {person.number} <button onClick={() => deletePerson(person)}>delete</button>
         </p>
       ))}
@@ -88,6 +100,7 @@ const Persons = ({ persons, deletePerson }) => {
 
 const App = () => {
   const [persons, setPersons] = useState([])
+  const [notification, setNotification] = useState(null)
 
   useEffect(() => {
     personsService
@@ -105,6 +118,10 @@ const App = () => {
         .deletePerson(person.id)
         .then((data) => {
           setPersons(persons.filter(filteredPerson => filteredPerson.id !== person.id))
+          setNotification(`Deleted ${person.name}`)
+          setTimeout(() => {
+            setNotification(null)
+          }, 5000)
         })
     }
   }
@@ -112,9 +129,10 @@ const App = () => {
   return (
     <div>
       <h2>Phonebook</h2>
+      <Notification text={notification} />
       <Filter search={search} setSearch={setSearch} />
       <h2>add a new</h2>
-      <PersonForm persons={persons} setPersons={setPersons} />
+      <PersonForm persons={persons} setPersons={setPersons} setNotification={setNotification} />
       <h2>Numbers</h2>
       <Persons persons={searched} deletePerson={deletePerson} />
     </div>
