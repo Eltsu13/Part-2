@@ -1,5 +1,7 @@
-import country from './services/country'
 import countryService from './services/country'
+import weather from './services/weather'
+import weatherService from './services/weather'
+
 import { useState, useEffect } from 'react'
 
 const CountryList = ({ filteredNames, onShow }) => {
@@ -31,6 +33,33 @@ const Country = ({ country }) => {
       </ul>
 
       <img src={country.flags.png} alt="country.flags.alt" />
+
+      <Weather country={country} />
+    </div>
+  )
+}
+
+const Weather = ({ country }) => {
+  const [weather, setWeather] = useState()
+
+  useEffect(() => {
+    weatherService
+      .getWeather(country.capital)
+      .then((weather) => {
+        setWeather(weather)
+        console.log(weather)
+      })
+  }, [country])
+
+  if (!weather) return <p>Loading weather...</p>
+
+  return (
+    <div>
+      <p>Temperature {weather.main.temp} Celsius</p>
+
+      <img src={weatherService.getWeatherIcon(weather.weather[0].icon)} alt="" />
+
+      <p>Wind {weather.wind.speed} m/s</p>
     </div>
   )
 }
