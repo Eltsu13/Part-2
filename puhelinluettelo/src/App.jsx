@@ -59,12 +59,12 @@ const PersonForm = ({ persons, setPersons }) => {
   )
 }
 
-const Persons = ({ persons }) => {
+const Persons = ({ persons, deletePerson }) => {
   return (
     <div>
       {persons.map(person => (
         <p key={person.name}>
-          {person.name} {person.number}
+          {person.name} {person.number} <button onClick={() => deletePerson(person)}>delete</button>
         </p>
       ))}
     </div>
@@ -83,6 +83,16 @@ const App = () => {
   const [search, setSearch] = useState('')
 
   const searched = persons.filter(person => person.name.toLowerCase().includes(search.toLowerCase()))
+
+  const deletePerson = (person) => {
+    if (window.confirm(`Delete ${person.name} ?`)) {
+      personsService
+        .deletePerson(person.id)
+        .then(() => {
+          setPersons(persons.filter(filteredPerson => filteredPerson.id !== person.id))
+        })
+    }
+  }
   
   return (
     <div>
@@ -91,7 +101,7 @@ const App = () => {
       <h2>add a new</h2>
       <PersonForm persons={persons} setPersons={setPersons} />
       <h2>Numbers</h2>
-      <Persons persons={searched} />
+      <Persons persons={searched} deletePerson={deletePerson} />
     </div>
   )
 
