@@ -2,14 +2,20 @@ import { useState } from 'react'
 
 const App = () => {
   const [persons, setPersons] = useState([
-    { name: 'Arto Hellas' }
+    { name: 'Arto Hellas', number: '0406163772' }
   ]) 
   const [newName, setNewName] = useState('')
+  const [newNumber, setNewNumber] = useState('')
 
-  const names = persons.map(person => <p key={person.name}>{person.name}</p>)
+  const names = persons.map(person => <p key={person.name}>{person.name} {person.number}</p>)
 
+  // Input field handlers
   const changeNameInput = event => {
     setNewName(event.target.value)
+  }
+
+  const changeNumberInput = event => {
+    setNewNumber(event.target.value)
   }
 
   const addPerson = () => {
@@ -21,21 +27,23 @@ const App = () => {
     }
 
     const personObject = {
-       name: newName
+       name: newName,
+       number: newNumber
     }
     
 
     setPersons(persons.concat(personObject))
+    
     setNewName('')
+    setNewNumber('')
   }
 
   return (
     <div>
       <h2>Phonebook</h2>
       <form>
-        <div>
-          name: <input value={newName} onChange={changeNameInput} />
-        </div>
+        <div>name: <input value={newName} onChange={changeNameInput} /></div>
+        <div>number: <input value={newNumber} onChange={changeNumberInput} /></div>
         <div>
           <button type="submit" onClick={addPerson}>add</button>
         </div>
