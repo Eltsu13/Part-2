@@ -17,4 +17,9 @@ const deletePerson = (id) => {
     return request.then(response => response.data)
 }
 
-export default { getAll, addPerson, deletePerson }
+const updateNumber = (id, newObject) => {
+    const request = axios.put(baseUrl + id, newObject)
+    return request.then(() => request.data)
+} 
+
+export default { getAll, addPerson, deletePerson, updateNumber }

@@ -29,7 +29,22 @@ const PersonForm = ({ persons, setPersons }) => {
     event.preventDefault()
     
     if (persons.find(person => person.name === newName)) {
-      alert(`${newName} is already added to phonebook`)
+      if (confirm(`${newName} is already added to phonebook, replace the old number with a new one?`)) {
+        const person = persons.find(person => person.name === newName)
+
+        const updatedPerson = {...person, number: newNumber }
+        personsService
+        .updateNumber(person.id, updatedPerson)
+        .then(
+          setPersons(
+            persons.map(p => p.name !== person.name ? p : updatedPerson)
+          ),
+
+          setNewName(''),
+          setNewNumber('')
+        )
+        return
+      }
       return
     }
 
@@ -88,7 +103,7 @@ const App = () => {
     if (window.confirm(`Delete ${person.name} ?`)) {
       personsService
         .deletePerson(person.id)
-        .then(() => {
+        .then((data) => {
           setPersons(persons.filter(filteredPerson => filteredPerson.id !== person.id))
         })
     }
