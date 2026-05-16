@@ -1,17 +1,41 @@
+import country from './services/country'
 import countryService from './services/country'
 import { useState, useEffect } from 'react'
 
-const Names = ({ filteredNames }) => {
-  const [country, setCountry] = useState(null)
+const CountryList = ({ filteredNames, onShow }) => {
+  return (
+    <div>
+      {filteredNames.map(name => (
+        <p key={name}>
+          {name} <button onClick={() => onShow(name)}>show</button>
+        </p>
+      ))}
+    </div>
+  )
+}
 
-  useEffect(() => {
-    if (filteredNames.length === 1) {
-      countryService
-        .getCountry(filteredNames[0])
-        .then(data => setCountry(data))
-    }
-  }, [filteredNames])
+const Country = ({ country }) => {
+  return (
+    <div>
+      <h2>{country.name.common}</h2>
 
+      <p>Capital: {country.capital}</p>
+      <p>Area: {country.area}</p>
+
+      <h4>Languages</h4>
+
+      <ul>
+        {Object.values(country.languages).map(language => (
+          <li key={language}>{language}</li>
+        ))}
+      </ul>
+
+      <img src={country.flags.png} alt="country.flags.alt" />
+    </div>
+  )
+}
+
+const Names = ({ filteredNames, onShow, selectedCountry }) => {
   if (filteredNames.length > 10) {
     return <p>Too many matches, specify another filter</p>
   }
@@ -20,42 +44,22 @@ const Names = ({ filteredNames }) => {
     return <p>No results found!</p>
   }
 
-  if (filteredNames.length === 1) {
-    if (!country) return <p>Loading...</p>
-
-    return (
-      <div>
-        <h2>{country.name.common}</h2>
-
-        <p>Capital: {country.capital}</p>
-        <p>Area: {country.area}</p>
-
-        <h4>Languages</h4>
-
-        <ul>
-          {Object.values(country.languages).map(language => (
-            <li key={language}>{language}</li>
-          ))}
-        </ul>
-
-        <img src={country.flags.png} alt="country.flags.alt" />
-      </div>
-    )
+  if (selectedCountry) {
+    return <Country country={selectedCountry} />
   }
 
-  return (
-    <div>
-      {filteredNames.map(name => (
-        <p key={name}>{name}</p>
-      ))}
-    </div>
-  )
+  if (filteredNames.length === 1) {
+    onShow(filteredNames[0])
+  }
+
+  return <CountryList filteredNames={filteredNames} onShow={onShow} />
 }
 
 const App = () => {
 
   const [names, setNames] = useState([])
   const [searchField, setSearchField] = useState('')
+  const [country, setCountry] = useState(null)
 
   useEffect(() => {
     countryService
@@ -65,6 +69,16 @@ const App = () => {
       })
   }, [])
 
+  useEffect(() => {
+    setCountry(null)
+  }, [searchField])
+
+  const handleShowCountry = (name) => {
+    countryService
+      .getCountry(name)
+      .then(data => setCountry(data))
+  }
+
   const filteredNames = names.filter(name =>
     name.toLowerCase().includes(searchField.toLowerCase())
   )
@@ -73,9 +87,13 @@ const App = () => {
 
   return (
     <div>
-      <input value={searchField} onChange={() => setSearchField(event.target.value)} />
+      <input value={searchField} onChange={(event) => setSearchField(event.target.value)} />
 
-    <Names filteredNames={filteredNames} />
+      <Names
+        filteredNames={filteredNames}
+        onShow={handleShowCountry}
+        selectedCountry={country}
+      />
     </div>
   )
 }
