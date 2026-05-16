@@ -50,6 +50,13 @@ const PersonForm = ({ persons, setPersons, setNotification }) => {
           setNewName(''),
           setNewNumber('')
         })
+        .catch(err => {
+          console.log(err);
+          setNotification(`Information of ${person.name} has already been removed from the server`)
+          setTimeout(() => {
+            setNotification(null)
+          }, 5000)
+        })
         return
       }
       return
@@ -64,6 +71,13 @@ const PersonForm = ({ persons, setPersons, setNotification }) => {
       .addPerson(personObject)
       .then((returnedPerson) => {
         setPersons(persons.concat(returnedPerson))
+      })
+      .catch(err => {
+        console.log(err);
+        setNotification(`Information of ${person.name} has already been removed from the server`)
+        setTimeout(() => {
+          setNotification(null)
+        }, 5000)
       })
 
     setNotification(`Added ${personObject.name}`)
