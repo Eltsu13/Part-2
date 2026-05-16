@@ -39,6 +39,12 @@ const PersonForm = ({ persons, setPersons }) => {
 
     setPersons(persons.concat(personObject))
 
+    axios
+      .post('http://localhost:3001/persons', personObject)
+      .catch(err => {
+        console.log(err)
+      })
+
     setNewName('')
     setNewNumber('')
   }
